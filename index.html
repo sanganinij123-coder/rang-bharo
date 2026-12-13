@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="gu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Rang Bharo</title>
+<style>
+body{margin:0;background:#161a2b;color:#fff;font-family:sans-serif;text-align:center;padding:16px;user-select:none}
+h1{margin:8px 0}
+#board{display:grid;gap:1px;width:min(92vw,60vh);aspect-ratio:1;margin:12px auto}
+#colors{display:flex;justify-content:center;gap:10px;margin:16px 0}
+#colors button{width:48px;height:48px;border-radius:50%;border:3px solid #fff}
+.act{padding:12px 24px;font-size:16px;border:0;border-radius:8px;margin:4px}
+</style></head><body>
+<h1>Rang Bharo</h1>
+<div id="info"></div>
+<div id="board"></div>
+<div id="colors"></div>
+<div id="msg">Upar-dabi taraf thi sharu karine aakhu board ek rang nu karo.</div>
+<button class="act" id="retry">Fari ramo</button>
+<button class="act" id="next" hidden>Aagal nu level</button>
+<script>
+const C=['#e74c3c','#f1c40f','#2ecc71','#3498db','#9b59b6','#e67e22'];
+let level=1;try{level=+localStorage.getItem('level')||1}catch(e){}
+let n,k,g,moves,max,done;
+const $=id=>document.getElementById(id);
+function region(a){const s=new Set([0]),q=[0];while(q.length){const i=q.pop(),x=i%n;
+for(const j of [i-n,i+n,x?i-1:-1,x<n-1?i+1:-1])if(j>=0&&j<n*n&&!s.has(j)&&a[j]===a[0]){s.add(j);q.push(j)}}return s}
+function fill(a,c){const b=a.slice();for(const i of region(a))b[i]=c;return b}
+// greedy solver: guarantees every level can be won within the move limit
+function solve(a){let m=0;while(region(a).size<n*n){let best,score=-1;for(let c=0;c<k;c++){if(c===a[0])continue;const s=region(fill(a,c)).size;if(s>score){score=s;best=c}}a=fill(a,best);m++}return m}
+function start(){n=Math.min(6+Math.floor((level-1)/3),14);k=Math.min(4+Math.floor((level-1)/8),6);
+g=Array.from({length:n*n},()=>Math.random()*k|0);moves=0;done=false;
+max=solve(g)+Math.max(0,3-Math.floor(level/10));
+$('next').hidden=true;$('msg').textContent='Upar-dabi taraf thi sharu karine aakhu board ek rang nu karo.';
+$('colors').innerHTML='';for(let c=0;c<k;c++){const b=document.createElement('button');b.style.background=C[c];b.setAttribute('aria-label','rang '+(c+1));b.onclick=()=>play(c);$('colors').appendChild(b)}draw()}
+function draw(){$('info').textContent='Level '+level+' · Chaal '+moves+'/'+max;const d=$('board');d.style.gridTemplateColumns='repeat('+n+',1fr)';d.innerHTML=g.map(c=>'<div style="background:'+C[c]+'"></div>').join('')}
+function play(c){if(done||c===g[0])return;g=fill(g,c);moves++;draw();
+if(region(g).size===n*n){done=true;$('msg').textContent='Shabash! Jeeti gaya.';$('next').hidden=false}
+else if(moves>=max){done=true;$('msg').textContent='Chaal khatam. Fari try karo.'}}
+// AdMob interstitial ahiya jodvo (Android app banavti vakhte)
+function showAd(){}
+$('retry').onclick=()=>{showAd();start()};
+$('next').onclick=()=>{level++;try{localStorage.setItem('level',level)}catch(e){}if(level%3===0)showAd();start()};
+start();
+</script></body></html>
